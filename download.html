@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>Download PDF</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body{margin:0;font-family:Inter,system-ui;background:#fff;display:flex;align-items:center;justify-content:center;height:100vh;text-align:center}
+    h1{font-size:1.8rem;margin-bottom:1rem}
+    a{background:#0066ff;color:#fff;padding:.9rem 2.2rem;border-radius:.5rem;text-decoration:none;font-weight:600}
+  </style>
+</head>
+<body>
+  <div>
+    <h1>Your PDF is ready</h1>
+    <a id="dlLink">Download PDF</a>
+  </div>
+  <script>
+    const token = location.pathname.split('/').pop();
+    document.getElementById('dlLink').href = `/file/${token}`;
+  </script>
+</body>
+</html>
