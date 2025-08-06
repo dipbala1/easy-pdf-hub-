@@ -1,12 +1,12 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8"/>
-  <title>EASY PDF HUB – real HTML → PDF</title>
+  <title>EASY PDF HUB – upload & convert</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
   <style>
-    :root{ --accent:#0066ff; --light:#f9fafb; }
-    body{margin:0;font-family:Inter,sans-serif;background:#fff;display:flex;align-items:center;justify-content:center;height:100vh}
+    :root{--accent:#0066ff;--light:#f9fafb}
+    body{margin:0;font-family:Inter,system-ui;background:#fff;display:flex;align-items:center;justify-content:center;height:100vh}
     .card{background:#fff;border-radius:1rem;box-shadow:0 4px 24px rgba(0,0,0,.08);padding:2.5rem 3rem;text-align:center;max-width:420px}
     h1{font-size:1.8rem;margin-bottom:.25rem}
     p{color:#6b7280;margin-bottom:2rem}
@@ -18,55 +18,37 @@
 </head>
 <body>
   <div class="card">
-    <h1>Convert HTML to PDF</h1>
-    <p>Select an .html file and get the PDF instantly in your browser.</p>
+    <h1>Upload HTML to PDF</h1>
+    <p>Select your file, we’ll convert it server-side and send you to the download page.</p>
 
-    <input id="fileInput" type="file" accept=".html,.htm" style="display:none">
+    <input id="fileInput" type="file" accept=".html,.htm" hidden>
     <button id="pickBtn">Choose HTML file</button>
     <div class="spinner" id="spinner"></div>
   </div>
 
-  <!-- html2pdf.js -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <script>
     const fileInput = document.getElementById('fileInput');
     const pickBtn   = document.getElementById('pickBtn');
     const spinner   = document.getElementById('spinner');
 
-    pickBtn.addEventListener('click', () => fileInput.click());
+    pickBtn.onclick = () => fileInput.click();
 
-    fileInput.addEventListener('change', async e => {
-      const file = e.target.files[0];
+    fileInput.onchange = async () => {
+      const file = fileInput.files[0];
       if (!file) return;
 
       pickBtn.style.display = 'none';
-      spinner.style.display = 'block';
+      spinner.style.display  = 'block';
 
-      // read the file as text
-      const html = await file.text();
+      const body = new FormData();
+      body.append('htmlFile', file);
 
-      // create a hidden iframe so html2pdf can render the HTML
-      const iframe = document.createElement('iframe');
-      iframe.style.position = 'fixed'; iframe.style.left = '-9999px';
-      document.body.appendChild(iframe);
+      const res = await fetch('/convert', { method: 'POST', body });
+      const { token } = await res.json();
 
-      const doc = iframe.contentDocument;
-      doc.open(); doc.write(html); doc.close();
-
-      // wait for images, fonts, etc.
-      iframe.onload = () => {
-        html2pdf()
-          .set({ margin: 10, filename: file.name.replace(/\.html?$/i, '.pdf') })
-          .from(doc.body)
-          .save()
-          .then(() => {
-            document.body.removeChild(iframe);
-            spinner.style.display = 'none';
-            pickBtn.style.display = 'inline-block';
-            fileInput.value = '';          // allow selecting the same file again
-          });
-      };
-    });
+      // redirect to the download page
+      window.location.href = `/download/${token}`;
+    };
   </script>
 </body>
 </html>
